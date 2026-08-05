@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apply for Job</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f8fafc;
+      padding: 20px;
+    }
+    .container { max-width: 600px; margin: 0 auto; }
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+    .subtitle { color: #6b7280; margin-bottom: 24px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-weight: 500; margin-bottom: 4px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 10px 14px;
+      border: 2px solid #e5e7eb; border-radius: 8px;
+      font-size: 14px;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      outline: none; border-color: #6366f1;
+    }
+    .btn-submit {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white; border: none; border-radius: 12px;
+      font-size: 16px; font-weight: 600; cursor: pointer;
+    }
+    .btn-submit:hover { transform: translateY(-2px); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>📝 Apply for Position</h1>
+      <div class="subtitle">Fill in your details to apply</div>
+      
+      <form onsubmit="event.preventDefault(); alert('Application submitted!');">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" required placeholder="Your full name">
+        </div>
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" required placeholder="your@email.com">
+        </div>
+        <div class="form-group">
+          <label>Phone *</label>
+          <input type="tel" required placeholder="08123456789">
+        </div>
+        <div class="form-group">
+          <label>Position</label>
+          <select>
+            <option>Senior Frontend Developer</option>
+            <option>Product Manager</option>
+            <option>UX Designer</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Why are you interested?</label>
+          <textarea rows="4" placeholder="Tell us about yourself..."></textarea>
+        </div>
+        <button type="submit" class="btn-submit">Submit Application</button>
+      </form>
+      
+      <div style="margin-top:16px;text-align:center;">
+        <a href="?page=career" style="color:#6b7280;text-decoration:none;">← Back to Careers</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

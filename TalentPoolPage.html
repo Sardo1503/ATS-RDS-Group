@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ATS Enterprise - Talent Pool</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f8fafc;
+      padding: 20px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+    .subtitle { color: #6b7280; margin-bottom: 24px; }
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>⭐ Talent Pool</h1>
+    <div class="subtitle">Manage your talent pipeline</div>
+    
+    <div class="card">
+      <p style="color:#6b7280;text-align:center;padding:40px;">
+        ⭐ No candidates in talent pool yet.<br>
+        Candidates will appear here when they are in the pipeline.
+      </p>
+    </div>
+  </div>
+  
+  <script>
+    const token = new URLSearchParams(window.location.search).get('token') || localStorage.getItem('ats_token');
+    if (!token) {
+      window.location.href = window.location.href.split('?')[0] + '?page=login';
+    }
+  </script>
+</body>
+</html>

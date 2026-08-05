@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ATS Enterprise - Reports</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f8fafc;
+      padding: 20px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+    .subtitle { color: #6b7280; margin-bottom: 24px; }
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      text-align: center;
+    }
+    .stat-card .number { font-size: 32px; font-weight: 700; color: #6366f1; }
+    .stat-card .label { color: #6b7280; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📈 Reports</h1>
+    <div class="subtitle">Recruitment analytics and insights</div>
+    
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="number">0</div>
+        <div class="label">Total Hired</div>
+      </div>
+      <div class="stat-card">
+        <div class="number">0</div>
+        <div class="label">Avg Time to Hire</div>
+      </div>
+      <div class="stat-card">
+        <div class="number">0</div>
+        <div class="label">Offer Acceptance</div>
+      </div>
+      <div class="stat-card">
+        <div class="number">0</div>
+        <div class="label">Active Jobs</div>
+      </div>
+    </div>
+    
+    <div class="card">
+      <p style="color:#6b7280;text-align:center;padding:40px;">
+        📊 Reports dashboard coming soon.<br>
+        Data will be displayed here once you have more candidates.
+      </p>
+    </div>
+  </div>
+  
+  <script>
+    const token = new URLSearchParams(window.location.search).get('token') || localStorage.getItem('ats_token');
+    if (!token) {
+      window.location.href = window.location.href.split('?')[0] + '?page=login';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ATS Enterprise - Interviews</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f8fafc;
+      padding: 20px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+    .subtitle { color: #6b7280; margin-bottom: 24px; }
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      margin-bottom: 16px;
+    }
+    .btn-primary {
+      padding: 10px 24px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📅 Interviews</h1>
+    <div class="subtitle">Manage interview schedules</div>
+    
+    <button class="btn-primary" onclick="alert('Schedule Interview form coming soon!')">
+      + Schedule Interview
+    </button>
+    
+    <div class="card" style="margin-top:20px;">
+      <p style="color:#6b7280;text-align:center;padding:40px;">
+        📅 No interviews scheduled yet.<br>
+        Click "Schedule Interview" to create one.
+      </p>
+    </div>
+  </div>
+  
+  <script>
+    // Check auth
+    const token = new URLSearchParams(window.location.search).get('token') || localStorage.getItem('ats_token');
+    if (!token) {
+      window.location.href = window.location.href.split('?')[0] + '?page=login';
+    }
+  </script>
+</body>
+</html>

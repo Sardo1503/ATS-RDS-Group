@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ATS Enterprise - Dashboard</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f8fafc;
+      color: #1a1a2e;
+      min-height: 100vh;
+    }
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 240px;
+      height: 100%;
+      background: linear-gradient(180deg, #1a1a2e, #16213e);
+      padding: 20px 0;
+      overflow-y: auto;
+      z-index: 1000;
+    }
+    .sidebar-brand { padding: 0 24px 24px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .sidebar-brand h2 { color: white; font-size: 20px; font-weight: 700; }
+    .sidebar-brand span { background: linear-gradient(135deg, #6366f1, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .sidebar-menu { padding: 16px 12px; }
+    .sidebar-menu .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      color: rgba(255,255,255,0.6);
+      text-decoration: none;
+      border-radius: 12px;
+      margin-bottom: 4px;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+    .sidebar-menu .menu-item:hover { background: rgba(255,255,255,0.05); color: white; }
+    .sidebar-menu .menu-item.active { background: rgba(99,102,241,0.2); color: #818cf8; }
+    .sidebar-menu .menu-item .icon { margin-right: 12px; font-size: 18px; width: 24px; text-align: center; }
+    .sidebar-menu .menu-divider { height: 1px; background: rgba(255,255,255,0.05); margin: 12px 16px; }
+    .sidebar-footer {
+      position: absolute;
+      bottom: 20px;
+      left: 0;
+      right: 0;
+      padding: 0 20px;
+    }
+    .sidebar-footer .user-info {
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .sidebar-footer .user-info .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 16px;
+    }
+    .sidebar-footer .user-info .name { color: white; font-size: 14px; font-weight: 500; }
+    .sidebar-footer .user-info .role { color: rgba(255,255,255,0.4); font-size: 12px; }
+    .sidebar-footer .logout-btn {
+      display: block;
+      padding: 10px;
+      margin-top: 8px;
+      text-align: center;
+      color: rgba(255,255,255,0.4);
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+    .sidebar-footer .logout-btn:hover { background: rgba(239,68,68,0.1); color: #f87171; }
+
+    /* Main content */
+    .main-content {
+      margin-left: 240px;
+      padding: 24px 32px;
+    }
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .page-header h1 { font-size: 28px; font-weight: 700; }
+    .page-header .subtitle { color: #6b7280; font-size: 14px; margin-top: 4px; }
+
+    /* Metrics */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .metric-card {
+      background: white;
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .metric-card .label { font-size: 12px; color: #6b7280; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+    .metric-card .value { font-size: 26px; font-weight: 700; margin-top: 4px; }
+
+    /* Charts */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .chart-card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .chart-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+    .chart-placeholder {
+      height: 200px;
+      background: #f3f4f6;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #6b7280;
+      font-size: 14px;
+      overflow: hidden;
+      padding: 10px;
+    }
+    .bar-container {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 6px;
+      height: 150px;
+      width: 100%;
+    }
+    .bar {
+      flex: 1;
+      background: linear-gradient(180deg, #6366f1, #8b5cf6);
+      border-radius: 4px 4px 0 0;
+      min-height: 10px;
+      transition: height 0.5s;
+    }
+    .bar-label { font-size: 9px; color: #6b7280; text-align: center; margin-top: 4px; }
+
+    /* Activity & Interviews */
+    .activity-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .activity-card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .activity-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+    .activity-item {
+      padding: 8px 0;
+      border-bottom: 1px solid #f3f4f6;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .activity-item:last-child { border-bottom: none; }
+    .activity-item .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .activity-item .dot.blue { background: #6366f1; }
+    .activity-item .dot.green { background: #10b981; }
+    .activity-item .dot.yellow { background: #f59e0b; }
+    .activity-item .dot.red { background: #ef4444; }
+    .activity-item .dot.purple { background: #8b5cf6; }
+    .activity-item .content { flex: 1; }
+    .activity-item .content .text { font-size: 14px; }
+    .activity-item .content .time { font-size: 12px; color: #6b7280; }
+
+    .interview-item {
+      padding: 12px;
+      background: #f8fafc;
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+    .interview-item:last-child { margin-bottom: 0; }
+    .interview-item .candidate { font-weight: 500; font-size: 14px; }
+    .interview-item .position { color: #6b7280; font-size: 13px; }
+    .interview-item .meta {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 4px;
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .interview-item .tag {
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .interview-item .tag.meet { background: #dbeafe; color: #2563eb; }
+    .interview-item .tag.zoom { background: #dbeafe; color: #2563eb; }
+    .interview-item .tag.offline { background: #e5e7eb; color: #4b5563; }
+
+    /* Loading & Error */
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 300px;
+    }
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #e5e7eb;
+      border-top-color: #6366f1;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-box {
+      text-align: center;
+      padding: 40px;
+      color: #ef4444;
+    }
+    .error-box button {
+      margin-top: 12px;
+      padding: 8px 20px;
+      border-radius: 8px;
+      border: none;
+      background: #6366f1;
+      color: white;
+      cursor: pointer;
+    }
+
+    .quick-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .quick-action-btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: none;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: white;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .quick-action-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .quick-action-btn.primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; }
+
+    @media (max-width: 768px) {
+      .sidebar { width: 200px; }
+      .main-content { margin-left: 200px; padding: 16px; }
+      .charts-grid { grid-template-columns: 1fr; }
+      .activity-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .sidebar { width: 100%; height: auto; position: relative; }
+      .main-content { margin-left: 0; padding: 12px; }
+      .metrics-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-brand"><h2>ATS <span>Enterprise</span></h2></div>
+    <div class="sidebar-menu">
+      <a href="#" class="menu-item active" data-page="dashboard"><span class="icon">📊</span> Dashboard</a>
+      <a href="#" class="menu-item" data-page="jobs"><span class="icon">💼</span> Jobs</a>
+      <a href="#" class="menu-item" data-page="candidates"><span class="icon">👥</span> Candidates</a>
+      <a href="#" class="menu-item" data-page="interviews"><span class="icon">📅</span> Interviews</a>
+      <a href="#" class="menu-item" data-page="talent-pool"><span class="icon">⭐</span> Talent Pool</a>
+      <a href="#" class="menu-item" data-page="reports"><span class="icon">📈</span> Reports</a>
+      <div class="menu-divider"></div>
+      <a href="?page=career" class="menu-item" target="_blank"><span class="icon">🌐</span> Career Page</a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="avatar" id="userAvatar">A</div>
+        <div><div class="name" id="userName">Admin</div><div class="role" id="userRole">Super Admin</div></div>
+      </div>
+      <a href="?page=logout" class="logout-btn">🚪 Logout</a>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="page-header">
+      <div>
+        <h1>Dashboard</h1>
+        <div class="subtitle" id="lastUpdated">Loading...</div>
+      </div>
+      <div class="quick-actions">
+        <button class="quick-action-btn primary" onclick="window.location.href='?page=jobs'">+ New Job</button>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div id="loadingState" class="loading"><div class="loading-spinner"></div></div>
+
+    <!-- Dashboard Content -->
+    <div id="dashboardContent" style="display:none;">
+      <div class="metrics-grid" id="metricsGrid"></div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3>📈 Applicant Trend</h3>
+          <div class="chart-placeholder" id="trendChart"><div class="bar-container" id="barContainer"></div></div>
+        </div>
+        <div class="chart-card">
+          <h3>📊 Status Distribution</h3>
+          <div class="chart-placeholder" id="statusChart"><div id="statusList" style="width:100%;padding:10px;"></div></div>
+        </div>
+      </div>
+      <div class="activity-grid">
+        <div class="activity-card">
+          <h3>🔄 Recent Activity</h3>
+          <div id="activityList"></div>
+        </div>
+        <div class="activity-card">
+          <h3>📅 Upcoming Interviews</h3>
+          <div id="interviewList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // DASHBOARD SCRIPT - FINAL
+    // ============================================
+
+    // Ambil token dari localStorage
+    var TOKEN = localStorage.getItem('ats_token');
+    if (!TOKEN) {
+      var scriptUrl = window.location.href.split('?')[0];
+      window.location.href = scriptUrl + '?page=login';
+    }
+
+    // Tampilkan user info
+var TOKEN = localStorage.getItem('ats_token');
+if (!TOKEN) {
+  var scriptUrl = window.location.href.split('?')[0];
+  window.location.href = scriptUrl + '?page=login';
+  // Stop eksekusi lebih lanjut
+  throw new Error('Redirecting to login');
+}
+
+// Log token untuk debug
+console.log('📡 Token from localStorage:', TOKEN.substring(0,20) + '...');
+
+    // Fungsi load dashboard
+    function loadDashboard() {
+      document.getElementById('loadingState').style.display = 'flex';
+      document.getElementById('dashboardContent').style.display = 'none';
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          console.log('Dashboard result:', result);
+          document.getElementById('loadingState').style.display = 'none';
+          if (result.success) {
+            document.getElementById('dashboardContent').style.display = 'block';
+            renderDashboard(result.data);
+          } else {
+            showError(result.error || 'Gagal memuat data');
+          }
+        })
+        .withFailureHandler(function(error) {
+          console.error('Dashboard error:', error);
+          document.getElementById('loadingState').style.display = 'none';
+          showError('Error: ' + error.message);
+        })
+        .getDashboardDataFromHTML(TOKEN);
+    }
+
+    function renderDashboard(data) {
+      var metrics = data.metrics || {};
+
+      // Update last updated
+      document.getElementById('lastUpdated').textContent = 
+        'Last updated: ' + (data.lastUpdated ? new Date(data.lastUpdated).toLocaleString() : new Date().toLocaleString());
+
+      // Metrics
+      var metricItems = [
+        { label: 'Total', value: metrics.total || 0, color: '#6366f1' },
+        { label: 'Applied', value: metrics.applied || 0, color: '#3b82f6' },
+        { label: 'Interview', value: metrics.hr_interview || 0, color: '#8b5cf6' },
+        { label: 'Offering', value: metrics.offering || 0, color: '#f59e0b' },
+        { label: 'Hired', value: metrics.hired || 0, color: '#10b981' },
+        { label: 'Rejected', value: metrics.rejected || 0, color: '#ef4444' },
+        { label: 'Active Jobs', value: metrics.activeJobs || 0, color: '#06b6d4' },
+        { label: 'Talent Pool', value: metrics.talentPool || 0, color: '#8b5cf6' }
+      ];
+      var grid = document.getElementById('metricsGrid');
+      grid.innerHTML = metricItems.map(function(item) {
+        return '<div class="metric-card"><div class="label">' + item.label + '</div><div class="value" style="color:' + item.color + '">' + item.value + '</div></div>';
+      }).join('');
+
+      // Trend chart
+      var trendData = (data.charts && data.charts.applicantTrend) ? data.charts.applicantTrend : [];
+      var barContainer = document.getElementById('barContainer');
+      if (trendData.length > 0) {
+        var maxVal = Math.max.apply(null, trendData.map(function(d) { return d.count || 0; }));
+        barContainer.innerHTML = trendData.slice(-10).map(function(d) {
+          var h = maxVal > 0 ? (d.count / maxVal) * 100 : 10;
+          return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;">' +
+            '<div class="bar" style="height:' + Math.max(h, 10) + 'px;width:100%;"></div>' +
+            '<div class="bar-label">' + d.date.substring(5) + '</div></div>';
+        }).join('');
+      } else {
+        barContainer.innerHTML = '<p style="color:#6b7280;">No data</p>';
+      }
+
+      // Status distribution
+      var statusData = (data.charts && data.charts.statusData) ? data.charts.statusData : [];
+      var statusList = document.getElementById('statusList');
+      if (statusData.length > 0) {
+        var colors = ['#6366f1','#3b82f6','#8b5cf6','#f59e0b','#10b981','#ef4444','#06b6d4'];
+        var total = statusData.reduce(function(s,d) { return s + d.value; }, 0);
+        statusList.innerHTML = statusData.map(function(item, idx) {
+          var pct = total > 0 ? Math.round((item.value / total) * 100) : 0;
+          var color = colors[idx % colors.length];
+          return '<div style="margin-bottom:8px;">' +
+            '<div style="display:flex;justify-content:space-between;font-size:13px;">' +
+            '<span>' + item.name + '</span><span>' + item.value + ' (' + pct + '%)</span></div>' +
+            '<div style="height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden;">' +
+            '<div style="height:100%;width:' + pct + '%;background:' + color + ';border-radius:3px;"></div></div></div>';
+        }).join('');
+      } else {
+        statusList.innerHTML = '<p style="color:#6b7280;text-align:center;">No data</p>';
+      }
+
+      // Activities
+      var activities = data.recentActivities || [];
+      var activityList = document.getElementById('activityList');
+      var dotColors = ['blue','green','yellow','red','purple'];
+      if (activities.length === 0) {
+        activityList.innerHTML = '<p style="color:#6b7280;text-align:center;padding:20px;">No recent activity</p>';
+      } else {
+        activityList.innerHTML = activities.slice(0,5).map(function(item, i) {
+          return '<div class="activity-item"><div class="dot ' + dotColors[i % dotColors.length] + '"></div>' +
+            '<div class="content"><div class="text">' + (item.action || 'Unknown') + '</div>' +
+            '<div class="time">' + (item.details || '') + ' • ' + new Date(item.timestamp).toLocaleString() + '</div></div></div>';
+        }).join('');
+      }
+
+      // Interviews
+      var interviews = data.upcomingInterviews || [];
+      var interviewList = document.getElementById('interviewList');
+      if (interviews.length === 0) {
+        interviewList.innerHTML = '<p style="color:#6b7280;text-align:center;padding:20px;">No upcoming interviews</p>';
+      } else {
+        interviewList.innerHTML = interviews.slice(0,5).map(function(item) {
+          return '<div class="interview-item"><div class="candidate">' + (item.candidateName || 'Unknown') + '</div>' +
+            '<div class="position">' + (item.position || '') + '</div>' +
+            '<div class="meta"><span>' + new Date(item.date).toLocaleString() + '</span>' +
+            '<span class="tag ' + (item.type ? item.type.toLowerCase() : '') + '">' + (item.type || 'Online') + '</span></div></div>';
+        }).join('');
+      }
+    }
+
+    function showError(message) {
+      var content = document.getElementById('dashboardContent');
+      content.style.display = 'block';
+      content.innerHTML = '<div class="error-box"><p>❌ ' + message + '</p><button onclick="loadDashboard()">Retry</button></div>';
+    }
+
+    // Sidebar navigation
+    document.querySelectorAll('.menu-item[data-page]').forEach(function(item) {
+      item.addEventListener('click', function(e) {
+        e.preventDefault();
+        var page = this.dataset.page;
+        var scriptUrl = window.location.href.split('?')[0];
+        window.location.href = scriptUrl + '?page=' + page;
+      });
+    });
+
+    // Load dashboard
+    document.addEventListener('DOMContentLoaded', loadDashboard);
+  </script>
+</body>
+</html>

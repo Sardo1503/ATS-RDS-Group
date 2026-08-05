@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ATS Enterprise - Jobs</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f8fafc;
+      color: #1a1a2e;
+    }
+    
+    /* Sidebar styles same as Dashboard.html */
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 240px;
+      height: 100%;
+      background: linear-gradient(180deg, #1a1a2e, #16213e);
+      padding: 20px 0;
+      overflow-y: auto;
+      z-index: 1000;
+    }
+    
+    .sidebar-brand { padding: 0 24px 24px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .sidebar-brand h2 { color: white; font-size: 20px; font-weight: 700; }
+    .sidebar-brand span { background: linear-gradient(135deg, #6366f1, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    
+    .sidebar-menu { padding: 16px 12px; }
+    .sidebar-menu .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      color: rgba(255,255,255,0.6);
+      text-decoration: none;
+      border-radius: 12px;
+      margin-bottom: 4px;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+    .sidebar-menu .menu-item:hover { background: rgba(255,255,255,0.05); color: white; }
+    .sidebar-menu .menu-item.active { background: rgba(99,102,241,0.2); color: #818cf8; }
+    .sidebar-menu .menu-item .icon { margin-right: 12px; font-size: 18px; width: 24px; text-align: center; }
+    .sidebar-menu .menu-divider { height: 1px; background: rgba(255,255,255,0.05); margin: 12px 16px; }
+    
+    .sidebar-footer {
+      position: absolute;
+      bottom: 20px;
+      left: 0;
+      right: 0;
+      padding: 0 20px;
+    }
+    .sidebar-footer .user-info {
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .sidebar-footer .user-info .avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 16px;
+    }
+    .sidebar-footer .user-info .name { color: white; font-size: 14px; font-weight: 500; }
+    .sidebar-footer .user-info .role { color: rgba(255,255,255,0.4); font-size: 12px; }
+    .sidebar-footer .logout-btn {
+      display: block;
+      padding: 10px;
+      margin-top: 8px;
+      text-align: center;
+      color: rgba(255,255,255,0.4);
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+    .sidebar-footer .logout-btn:hover { background: rgba(239,68,68,0.1); color: #f87171; }
+    
+    .main-content {
+      margin-left: 240px;
+      padding: 24px 32px;
+    }
+    
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    
+    .page-header h1 { font-size: 28px; font-weight: 700; }
+    .page-header .subtitle { color: #6b7280; font-size: 14px; margin-top: 4px; }
+    
+    .btn-primary {
+      padding: 10px 24px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(99,102,241,0.3); }
+    
+    .btn-secondary {
+      padding: 8px 16px;
+      background: #e5e7eb;
+      color: #374151;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn-secondary:hover { background: #d1d5db; }
+    
+    .btn-danger {
+      padding: 8px 16px;
+      background: #ef4444;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn-danger:hover { background: #dc2626; }
+    
+    /* ===== FILTERS ===== */
+    .filters {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    
+    .filters input, .filters select {
+      padding: 8px 14px;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 14px;
+      background: white;
+      transition: all 0.3s;
+    }
+    
+    .filters input:focus, .filters select:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 4px rgba(99,102,241,0.1);
+    }
+    
+    /* ===== JOBS GRID ===== */
+    .jobs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+    
+    .job-card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      transition: all 0.3s;
+    }
+    
+    .job-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+    }
+    
+    .job-card .job-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    
+    .job-card .job-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+    
+    .job-card .job-title a {
+      color: #1a1a2e;
+      text-decoration: none;
+    }
+    
+    .job-card .job-title a:hover { color: #6366f1; }
+    
+    .job-card .job-status {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    
+    .job-card .job-status.active { background: #dbeafe; color: #2563eb; }
+    .job-card .job-status.archived { background: #f3f4f6; color: #6b7280; }
+    .job-card .job-status.draft { background: #fef3c7; color: #d97706; }
+    
+    .job-card .job-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    
+    .job-card .job-meta .tag {
+      padding: 4px 10px;
+      background: #f3f4f6;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #4b5563;
+    }
+    
+    .job-card .job-description {
+      color: #6b7280;
+      font-size: 14px;
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    
+    .job-card .job-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #f3f4f6;
+      flex-wrap: wrap;
+    }
+    
+    .job-card .job-actions button {
+      padding: 6px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .job-card .job-actions .edit-btn { background: #e0e7ff; color: #4f46e5; }
+    .job-card .job-actions .edit-btn:hover { background: #c7d2fe; }
+    
+    .job-card .job-actions .archive-btn { background: #fef3c7; color: #d97706; }
+    .job-card .job-actions .archive-btn:hover { background: #fde68a; }
+    
+    .job-card .job-actions .link-btn { background: #d1fae5; color: #059669; }
+    .job-card .job-actions .link-btn:hover { background: #a7f3d0; }
+    
+    .job-card .job-date {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 8px;
+    }
+    
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+    }
+    
+    .modal-overlay.active { display: flex; }
+    
+    .modal {
+      background: white;
+      border-radius: 24px;
+      max-width: 600px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 32px;
+    }
+    
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    
+    .modal-header h2 { font-size: 24px; font-weight: 700; }
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: #f3f4f6;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .modal-close:hover { background: #e5e7eb; }
+    
+    .modal .form-group {
+      margin-bottom: 16px;
+    }
+    
+    .modal .form-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: #374151;
+      margin-bottom: 4px;
+    }
+    
+    .modal .form-group input,
+    .modal .form-group select,
+    .modal .form-group textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 14px;
+      transition: all 0.3s;
+      font-family: inherit;
+    }
+    
+    .modal .form-group textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+    
+    .modal .form-group input:focus,
+    .modal .form-group select:focus,
+    .modal .form-group textarea:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 4px rgba(99,102,241,0.1);
+    }
+    
+    .modal .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    
+    .modal .form-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: 24px;
+    }
+    
+    .modal .btn-submit {
+      padding: 10px 32px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .modal .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(99,102,241,0.3); }
+    
+    .modal .btn-cancel {
+      padding: 10px 32px;
+      background: #f3f4f6;
+      color: #374151;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .modal .btn-cancel:hover { background: #e5e7eb; }
+    
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .sidebar { width: 200px; }
+      .main-content { margin-left: 200px; padding: 16px; }
+      .jobs-grid { grid-template-columns: 1fr; }
+      .modal .form-row { grid-template-columns: 1fr; }
+    }
+    
+    @media (max-width: 480px) {
+      .sidebar { width: 100%; height: auto; position: relative; }
+      .main-content { margin-left: 0; }
+    }
+    
+    /* Loading */
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 200px;
+    }
+    
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #e5e7eb;
+      border-top-color: #6366f1;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #6b7280;
+    }
+    
+    .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+    .empty-state h3 { font-size: 20px; color: #374151; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-brand"><h2>ATS <span>Enterprise</span></h2></div>
+    <div class="sidebar-menu">
+      <a href="#" class="menu-item" data-page="dashboard"><span class="icon">📊</span> Dashboard</a>
+      <a href="#" class="menu-item active" data-page="jobs"><span class="icon">💼</span> Jobs</a>
+      <a href="#" class="menu-item" data-page="candidates"><span class="icon">👥</span> Candidates</a>
+      <a href="#" class="menu-item" data-page="interviews"><span class="icon">📅</span> Interviews</a>
+      <a href="#" class="menu-item" data-page="talent-pool"><span class="icon">⭐</span> Talent Pool</a>
+      <a href="#" class="menu-item" data-page="reports"><span class="icon">📈</span> Reports</a>
+      <div class="menu-divider"></div>
+      <a href="?page=career" class="menu-item" target="_blank"><span class="icon">🌐</span> Career Page</a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="avatar" id="userAvatar">A</div>
+        <div><div class="name" id="userName">Admin</div><div class="role" id="userRole">Super Admin</div></div>
+      </div>
+      <a href="?page=logout" class="logout-btn">🚪 Logout</a>
+    </div>
+  </div>
+  
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="page-header">
+      <div>
+        <h1>Job Vacancies</h1>
+        <div class="subtitle">Manage all job openings</div>
+      </div>
+      <button class="btn-primary" onclick="openModal()">+ New Job</button>
+    </div>
+    
+    <!-- Filters -->
+    <div class="filters">
+      <input type="text" id="searchInput" placeholder="Search jobs..." oninput="applyFilters()">
+      <select id="statusFilter" onchange="applyFilters()">
+        <option value="">All Status</option>
+        <option value="Active">Active</option>
+        <option value="Archived">Archived</option>
+        <option value="Draft">Draft</option>
+      </select>
+      <select id="deptFilter" onchange="applyFilters()">
+        <option value="">All Departments</option>
+        <option value="Engineering">Engineering</option>
+        <option value="Product">Product</option>
+        <option value="Sales">Sales</option>
+        <option value="Marketing">Marketing</option>
+        <option value="HR">HR</option>
+      </select>
+    </div>
+    
+    <!-- Jobs List -->
+    <div id="loadingState" class="loading"><div class="loading-spinner"></div></div>
+    <div id="jobsContainer" style="display:none;">
+      <div class="jobs-grid" id="jobsGrid"></div>
+    </div>
+  </div>
+  
+  <!-- Modal -->
+  <div class="modal-overlay" id="jobModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">New Job</h2>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <form id="jobForm" onsubmit="saveJob(event)">
+        <input type="hidden" id="jobId">
+        
+        <div class="form-group">
+          <label>Job Title *</label>
+          <input type="text" id="jobTitle" required>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label>Department *</label>
+            <select id="department" required>
+              <option value="">Select</option>
+              <option value="Engineering">Engineering</option>
+              <option value="Product">Product</option>
+              <option value="Sales">Sales</option>
+              <option value="Marketing">Marketing</option>
+              <option value="HR">HR</option>
+              <option value="Finance">Finance</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Location *</label>
+            <input type="text" id="location" placeholder="Jakarta" required>
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label>Employment Type</label>
+            <select id="employmentType">
+              <option value="Full Time">Full Time</option>
+              <option value="Part Time">Part Time</option>
+              <option value="Contract">Contract</option>
+              <option value="Internship">Internship</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Experience</label>
+            <select id="experience">
+              <option value="Entry Level">Entry Level</option>
+              <option value="Mid Level">Mid Level</option>
+              <option value="Senior">Senior</option>
+              <option value="Lead">Lead</option>
+              <option value="Manager">Manager</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label>Education</label>
+            <select id="education">
+              <option value="High School">High School</option>
+              <option value="Bachelor">Bachelor</option>
+              <option value="Master">Master</option>
+              <option value="PhD">PhD</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Salary Range</label>
+            <input type="text" id="salaryRange" placeholder="Rp 10.000.000 - Rp 15.000.000">
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label>Description *</label>
+          <textarea id="description" placeholder="Job description..." required></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label>Requirements</label>
+          <textarea id="requirements" placeholder="Job requirements..."></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label>Benefits</label>
+          <textarea id="benefits" placeholder="Benefits..."></textarea>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label>Hiring Manager</label>
+            <input type="text" id="hiringManager" placeholder="Manager name">
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="status">
+              <option value="Active">Active</option>
+              <option value="Draft">Draft</option>
+              <option value="Archived">Archived</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn-submit">Save Job</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <script>
+    // ============================================
+    // JOBS SCRIPT
+    // ============================================
+    
+    const SCRIPT_URL = window.location.href.split('?')[0];
+    const TOKEN = new URLSearchParams(window.location.search).get('token') || localStorage.getItem('ats_token');
+    
+    if (!TOKEN) {
+      window.location.href = SCRIPT_URL + '?page=login';
+    }
+    
+    let allJobs = [];
+    let editingId = null;
+    
+    // Load jobs
+    function loadJobs() {
+      const params = new URLSearchParams({
+        page: 'api',
+        action: 'jobs',
+        token: TOKEN
+      });
+      
+      fetch(SCRIPT_URL + '?' + params.toString())
+        .then(response => response.json())
+        .then(result => {
+          document.getElementById('loadingState').style.display = 'none';
+          document.getElementById('jobsContainer').style.display = 'block';
+          
+          if (result.success) {
+            allJobs = result.data.data || [];
+            renderJobs(allJobs);
+          } else {
+            showError(result.error || 'Failed to load jobs');
+          }
+        })
+        .catch(error => {
+          document.getElementById('loadingState').innerHTML = `
+            <div style="text-align:center;color:#ef4444;">
+              <p>❌ Failed to load jobs</p>
+              <button onclick="loadJobs()" style="margin-top:12px;padding:8px 20px;border-radius:8px;border:none;background:#6366f1;color:white;cursor:pointer;">
+                Retry
+              </button>
+            </div>
+          `;
+        });
+    }
+    
+    function renderJobs(jobs) {
+      const grid = document.getElementById('jobsGrid');
+      
+      if (jobs.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1;">
+            <div class="icon">💼</div>
+            <h3>No jobs found</h3>
+            <p>Create your first job vacancy</p>
+            <button class="btn-primary" onclick="openModal()" style="margin-top:16px;">+ Create Job</button>
+          </div>
+        `;
+        return;
+      }
+      
+      grid.innerHTML = jobs.map(job => `
+        <div class="job-card">
+          <div class="job-header">
+            <div class="job-title">
+              <a href="#" onclick="viewJob('${job.id}')">${job.jobtitle || 'Untitled'}</a>
+            </div>
+            <span class="job-status ${(job.status || 'draft').toLowerCase()}">${job.status || 'Draft'}</span>
+          </div>
+          
+          <div class="job-meta">
+            <span class="tag">${job.department || 'N/A'}</span>
+            <span class="tag">${job.location || 'N/A'}</span>
+            <span class="tag">${job.employmenttype || 'Full Time'}</span>
+            <span class="tag">${job.experience || 'N/A'}</span>
+          </div>
+          
+          <div class="job-description">${(job.description || '').substring(0, 150)}${(job.description || '').length > 150 ? '...' : ''}</div>
+          
+          <div class="job-date">
+            Published: ${job.publishdate ? new Date(job.publishdate).toLocaleDateString() : 'N/A'}
+            ${job.expireddate ? `• Expires: ${new Date(job.expireddate).toLocaleDateString()}` : ''}
+          </div>
+          
+          <div class="job-actions">
+            <button class="edit-btn" onclick="editJob('${job.id}')">✏️ Edit</button>
+            ${job.status !== 'Archived' ? `<button class="archive-btn" onclick="archiveJob('${job.id}')">📦 Archive</button>` : ''}
+            <button class="link-btn" onclick="generateLink('${job.id}')">🔗 Get Link</button>
+            <button class="link-btn" onclick="generateQR('${job.id}')">📱 QR Code</button>
+          </div>
+        </div>
+      `).join('');
+      
+      // Update user info
+      const user = JSON.parse(localStorage.getItem('ats_user') || '{}');
+      if (user.name) {
+        document.getElementById('userName').textContent = user.name;
+        document.getElementById('userAvatar').textContent = user.name.charAt(0).toUpperCase();
+        document.getElementById('userRole').textContent = user.role || 'User';
+      }
+    }
+    
+    function applyFilters() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const status = document.getElementById('statusFilter').value;
+      const dept = document.getElementById('deptFilter').value;
+      
+      let filtered = allJobs;
+      
+      if (search) {
+        filtered = filtered.filter(j => 
+          (j.jobtitle || '').toLowerCase().includes(search) ||
+          (j.department || '').toLowerCase().includes(search) ||
+          (j.description || '').toLowerCase().includes(search)
+        );
+      }
+      
+      if (status) {
+        filtered = filtered.filter(j => j.status === status);
+      }
+      
+      if (dept) {
+        filtered = filtered.filter(j => j.department === dept);
+      }
+      
+      renderJobs(filtered);
+    }
+    
+    // Modal functions
+    function openModal(jobData) {
+      const modal = document.getElementById('jobModal');
+      const form = document.getElementById('jobForm');
+      
+      if (jobData) {
+        document.getElementById('modalTitle').textContent = 'Edit Job';
+        document.getElementById('jobId').value = jobData.id || '';
+        document.getElementById('jobTitle').value = jobData.jobtitle || '';
+        document.getElementById('department').value = jobData.department || '';
+        document.getElementById('location').value = jobData.location || '';
+        document.getElementById('employmentType').value = jobData.employmenttype || 'Full Time';
+        document.getElementById('experience').value = jobData.experience || '';
+        document.getElementById('education').value = jobData.education || '';
+        document.getElementById('salaryRange').value = jobData.salaryrange || '';
+        document.getElementById('description').value = jobData.description || '';
+        document.getElementById('requirements').value = jobData.requirements || '';
+        document.getElementById('benefits').value = jobData.benefits || '';
+        document.getElementById('hiringManager').value = jobData.hiringmanager || '';
+        document.getElementById('status').value = jobData.status || 'Active';
+        editingId = jobData.id;
+      } else {
+        document.getElementById('modalTitle').textContent = 'New Job';
+        document.getElementById('jobId').value = '';
+        document.getElementById('jobForm').reset();
+        document.getElementById('status').value = 'Active';
+        editingId = null;
+      }
+      
+      modal.classList.add('active');
+    }
+    
+    function closeModal() {
+      document.getElementById('jobModal').classList.remove('active');
+      editingId = null;
+    }
+    
+    function editJob(id) {
+      const job = allJobs.find(j => j.id === id);
+      if (job) {
+        openModal(job);
+      }
+    }
+    
+    function viewJob(id) {
+      const job = allJobs.find(j => j.id === id);
+      if (job) {
+        // Preview job
+        const preview = `
+          <div style="padding:20px;">
+            <h2>${job.jobtitle || 'Untitled'}</h2>
+            <p><strong>Department:</strong> ${job.department || 'N/A'}</p>
+            <p><strong>Location:</strong> ${job.location || 'N/A'}</p>
+            <p><strong>Type:</strong> ${job.employmenttype || 'N/A'}</p>
+            <p><strong>Salary:</strong> ${job.salaryrange || 'N/A'}</p>
+            <hr>
+            <h3>Description</h3>
+            <p>${job.description || 'No description'}</p>
+            <h3>Requirements</h3>
+            <p>${job.requirements || 'No requirements'}</p>
+            <h3>Benefits</h3>
+            <p>${job.benefits || 'No benefits'}</p>
+          </div>
+        `;
+        
+        // Simple preview modal
+        const previewModal = document.createElement('div');
+        previewModal.style.cssText = `
+          position: fixed; top:0; left:0; right:0; bottom:0; 
+          background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+          display: flex; align-items: center; justify-content: center;
+          z-index: 3000;
+        `;
+        previewModal.innerHTML = `
+          <div style="background:white;border-radius:24px;max-width:600px;width:90%;max-height:90vh;overflow-y:auto;padding:32px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+              <h2>Job Preview</h2>
+              <button onclick="this.closest('div[style]').remove()" style="width:36px;height:36px;border:none;background:#f3f4f6;border-radius:50%;font-size:20px;cursor:pointer;">✕</button>
+            </div>
+            ${preview}
+          </div>
+        `;
+        document.body.appendChild(previewModal);
+      }
+    }
+    
+    function saveJob(event) {
+      event.preventDefault();
+      
+      const data = {
+        jobTitle: document.getElementById('jobTitle').value,
+        department: document.getElementById('department').value,
+        location: document.getElementById('location').value,
+        employmentType: document.getElementById('employmentType').value,
+        experience: document.getElementById('experience').value,
+        education: document.getElementById('education').value,
+        salaryRange: document.getElementById('salaryRange').value,
+        description: document.getElementById('description').value,
+        requirements: document.getElementById('requirements').value,
+        benefits: document.getElementById('benefits').value,
+        hiringManager: document.getElementById('hiringManager').value,
+        status: document.getElementById('status').value,
+        user: JSON.parse(localStorage.getItem('ats_user') || '{}')
+      };
+      
+      const isEdit = !!editingId;
+      if (isEdit) {
+        data.id = editingId;
+      }
+      
+      const params = new URLSearchParams({
+        page: 'api',
+        action: isEdit ? 'update-job' : 'create-job',
+        token: TOKEN
+      });
+      
+      // Add data to params
+      Object.keys(data).forEach(key => {
+        if (data[key] !== undefined) {
+          params.append(key, data[key]);
+        }
+      });
+      
+      fetch(SCRIPT_URL + '?' + params.toString(), {
+        method: 'POST'
+      })
+      .then(response => response.json())
+      .then(result => {
+        if (result.success) {
+          closeModal();
+          loadJobs();
+          alert(isEdit ? 'Job updated successfully!' : 'Job created successfully!');
+        } else {
+          alert(result.error || 'Failed to save job');
+        }
+      })
+      .catch(error => {
+        alert('Network error. Please try again.');
+      });
+    }
+    
+    function archiveJob(id) {
+      if (!confirm('Archive this job?')) return;
+      
+      const params = new URLSearchParams({
+        page: 'api',
+        action: 'delete-job',
+        token: TOKEN,
+        id: id
+      });
+      
+      fetch(SCRIPT_URL + '?' + params.toString())
+        .then(response => response.json())
+        .then(result => {
+          if (result.success) {
+            loadJobs();
+            alert('Job archived successfully!');
+          } else {
+            alert(result.error || 'Failed to archive job');
+          }
+        });
+    }
+    
+    function generateLink(id) {
+      const params = new URLSearchParams({
+        page: 'api',
+        action: 'generate-link',
+        token: TOKEN,
+        id: id
+      });
+      
+      fetch(SCRIPT_URL + '?' + params.toString())
+        .then(response => response.json())
+        .then(result => {
+          if (result.success) {
+            const link = result.data.link;
+            navigator.clipboard.writeText(link).then(() => {
+              alert('Link copied to clipboard!\n\n' + link);
+            }).catch(() => {
+              prompt('Copy this link:', link);
+            });
+          } else {
+            alert(result.error || 'Failed to generate link');
+          }
+        });
+    }
+    
+    function generateQR(id) {
+      const params = new URLSearchParams({
+        page: 'api',
+        action: 'generate-qr',
+        token: TOKEN,
+        id: id
+      });
+      
+      fetch(SCRIPT_URL + '?' + params.toString())
+        .then(response => response.json())
+        .then(result => {
+          if (result.success) {
+            window.open(result.data.url, '_blank');
+          } else {
+            alert(result.error || 'Failed to generate QR code');
+          }
+        });
+    }
+    
+    function showError(message) {
+      const container = document.getElementById('jobsContainer');
+      container.style.display = 'block';
+      container.innerHTML = `
+        <div style="text-align:center;padding:40px;color:#ef4444;">
+          <p>❌ ${message}</p>
+          <button onclick="loadJobs()" style="margin-top:12px;padding:8px 20px;border-radius:8px;border:none;background:#6366f1;color:white;cursor:pointer;">
+            Retry
+          </button>
+        </div>
+      `;
+    }
+    
+    // Sidebar navigation
+    document.querySelectorAll('.menu-item[data-page]').forEach(item => {
+      item.addEventListener('click', function(e) {
+        e.preventDefault();
+        const page = this.dataset.page;
+        window.location.href = SCRIPT_URL + '?page=' + page + '&token=' + TOKEN;
+      });
+    });
+    
+    // Load on page load
+    document.addEventListener('DOMContentLoaded', loadJobs);
+    
+    // Close modal on overlay click
+    document.getElementById('jobModal').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+  </script>
+</body>
+</html>
